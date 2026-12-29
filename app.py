@@ -6,13 +6,14 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 from statsmodels.tsa.stattools import coint
 
 # 1. Choose two stocks and a date range. Enter accepts the example.
 a = input("Stock A [HDFCBANK.NS]: ").strip().upper() or "HDFCBANK.NS"
 b = input("Stock B [ICICIBANK.NS]: ").strip().upper() or "ICICIBANK.NS"
 start = input("Start date [2023-01-01]: ").strip() or "2023-01-01"
-end = input("End date, exclusive [2026-01-01]: ").strip() or "2026-12-12"
+end = input("End date, exclusive [2026-01-01]: ").strip() or "2026-01-01"
 formation_days = 252
 initial_capital = float(input("Initial capital units [100000]: ").strip() or "100000")
 fee_rate = float(input("Cost per leg turnover (%) [0.10]: ").strip() or "0.10") / 100
@@ -301,6 +302,10 @@ ax_roll.axhline(.05, color=orange, linestyle="--", linewidth=1, label="5% gate")
 ax_roll.set(xlim=(cutoff, prices.index[-1]), ylim=(0, 1),
             title=f"6. Rolling cointegration | net drawdown {100*drawdown.min():.1f}%",
             ylabel="Exploratory p-value")
+# Compact dates avoid overlapping labels on the narrow subplot.
+date_ticks = mdates.AutoDateLocator(minticks=3, maxticks=7)
+ax_roll.xaxis.set_major_locator(date_ticks)
+ax_roll.xaxis.set_major_formatter(mdates.ConciseDateFormatter(date_ticks))
 ax_roll.legend(loc="best", fontsize=8)
 ax_roll.grid(alpha=.2)
 
